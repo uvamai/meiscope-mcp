@@ -286,7 +286,7 @@ blocks in an input are skipped and never echoed.
 ## Build and test
 
 ```sh
-export GOTOOLCHAIN=local   # Go 1.27.3
+export GOTOOLCHAIN=local   # Go 1.27.5
 task build          # bin/<os>_<arch>/ for linux and windows (amd64, arm64), darwin (arm64)
 task test           # all tests (no network needed) + 90 % coverage gate
 task lint           # go vet, golangci-lint, gofumpt

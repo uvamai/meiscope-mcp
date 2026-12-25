@@ -26,7 +26,7 @@ permissions:
 
 env:
   GOTOOLCHAIN: local
-  GO_VERSION: "1.27.3"
+  GO_VERSION: "1.27.5"
   TASK_VERSION: "3.54.0"
   COSIGN_VERSION: v3.1.4
   SYFT_VERSION: v1.55.0

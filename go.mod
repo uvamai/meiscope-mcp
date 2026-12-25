@@ -2,7 +2,7 @@ module github.com/uvamai/meiscope-mcp
 
 go 1.27
 
-toolchain go1.27.3
+toolchain go1.27.5
 
 require github.com/modelcontextprotocol/go-sdk v1.8.0
 
