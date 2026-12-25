@@ -172,7 +172,33 @@ func manifest(t target, version string) map[string]any {
 	}
 }
 
-// writeBundle zips manifest.json and the binary and returns the SHA-256.
+// bundleEntry is one file inside an MCP bundle.
+type bundleEntry struct {
+	name string
+	mode os.FileMode
+	data []byte
+}
+
+// noticeFiles are the legal files that ship with the release and must also be
+// embedded in every bundle. They live in the repository root, which is the
+// tool's working directory when it is run as `go run ./tools/release`.
+var noticeFiles = []string{"LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md"}
+
+// readNotices reads the release legal files from the repository root.
+func readNotices() ([]bundleEntry, error) {
+	out := make([]bundleEntry, 0, len(noticeFiles))
+	for _, name := range noticeFiles {
+		b, err := os.ReadFile(name) //nolint:gosec // fixed repository files, not user input
+		if err != nil {
+			return nil, fmt.Errorf("read %s: %w", name, err)
+		}
+		out = append(out, bundleEntry{name: name, mode: 0o644, data: b})
+	}
+	return out, nil
+}
+
+// writeBundle zips manifest.json, the legal files and the binary, and returns
+// the SHA-256.
 func writeBundle(t target, version, binDir, outDir string) (string, error) {
 	exe, err := os.ReadFile(filepath.Join(binDir, t.goos+"_"+t.goarch, t.exe())) //nolint:gosec // build output path
 	if err != nil {
@@ -182,25 +208,26 @@ func writeBundle(t target, version, binDir, outDir string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("encode manifest: %w", err)
 	}
+	notices, err := readNotices()
+	if err != nil {
+		return "", err
+	}
+	entries := []bundleEntry{{name: "manifest.json", mode: 0o644, data: append(m, '\n')}}
+	entries = append(entries, notices...)
+	entries = append(entries, bundleEntry{name: "server/" + t.exe(), mode: 0o755, data: exe})
+
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
-	add := func(name string, mode os.FileMode, data []byte) error {
-		h := &zip.FileHeader{Name: name, Method: zip.Deflate, Modified: bundleTime}
-		h.SetMode(mode)
+	for _, e := range entries {
+		h := &zip.FileHeader{Name: e.name, Method: zip.Deflate, Modified: bundleTime}
+		h.SetMode(e.mode)
 		w, err := zw.CreateHeader(h)
 		if err != nil {
-			return fmt.Errorf("bundle entry %s: %w", name, err)
+			return "", fmt.Errorf("bundle entry %s: %w", e.name, err)
 		}
-		if _, err := w.Write(data); err != nil {
-			return fmt.Errorf("bundle entry %s: %w", name, err)
+		if _, err := w.Write(e.data); err != nil {
+			return "", fmt.Errorf("bundle entry %s: %w", e.name, err)
 		}
-		return nil
-	}
-	if err := add("manifest.json", 0o644, append(m, '\n')); err != nil {
-		return "", err
-	}
-	if err := add("server/"+t.exe(), 0o755, exe); err != nil {
-		return "", err
 	}
 	if err := zw.Close(); err != nil {
 		return "", fmt.Errorf("close bundle: %w", err)
