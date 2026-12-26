@@ -19,10 +19,13 @@ the [latest release](https://github.com/uvamai/meiscope-mcp/releases/latest):
 `meiscope-mcp_darwin_arm64`, `meiscope-mcp_windows_amd64.exe` or
 `meiscope-mcp_windows_arm64.exe`. Each asset has a cosign keyless signature
 (`<file>.sigstore.json`) and build provenance, and `SHA256SUMS` lists every
-hash. Verify before you run it:
+hash. To verify you need `cosign`, the `gh` CLI, and `sha256sum` (Linux) or
+`shasum -a 256` (macOS). Verify before you run it:
 
 ```sh
-sha256sum --ignore-missing -c SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS   # Linux
+# macOS (shasum has no --ignore-missing; check the file you downloaded):
+grep ' meiscope-mcp_darwin_arm64$' SHA256SUMS | shasum -a 256 -c -
 cosign verify-blob meiscope-mcp_linux_amd64 \
   --bundle meiscope-mcp_linux_amd64.sigstore.json \
   --certificate-identity-regexp '^https://github.com/uvamai/meiscope-mcp/' \
@@ -283,13 +286,17 @@ blocks in an input are skipped and never echoed.
 ## Build and test
 
 ```sh
-export GOTOOLCHAIN=local   # Go 1.27.3
-task build          # bin/<os>_<arch>/ for linux, darwin and windows (amd64, arm64)
+export GOTOOLCHAIN=local   # Go 1.27.5
+task build          # bin/<os>_<arch>/ for linux and windows (amd64, arm64), darwin (arm64)
 task test           # all tests (no network needed) + 90 % coverage gate
 task lint           # go vet, golangci-lint, gofumpt
 task fuzz           # fuzz the certificate parser (FUZZTIME, default 60s)
 task release:local  # dry run of the release: binaries, .mcpb bundles, server.json, SBOM, SHA256SUMS
 ```
+
+You need Go 1.27, [Task](https://taskfile.dev) (`task`), `golangci-lint` and
+`gofumpt` for the tasks above; `task release:local` additionally needs
+[`syft`](https://github.com/anchore/syft).
 
 Contributions need a DCO sign-off (`git commit -s`); see
 [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).

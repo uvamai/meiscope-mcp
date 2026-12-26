@@ -26,7 +26,7 @@ permissions:
 
 env:
   GOTOOLCHAIN: local
-  GO_VERSION: "1.27.3"
+  GO_VERSION: "1.27.5"
   TASK_VERSION: "3.54.0"
   COSIGN_VERSION: v3.1.4
   SYFT_VERSION: v1.55.0
@@ -66,6 +66,8 @@ jobs:
           go run ./tools/release -version "$VERSION" -bin bin -out release
           for t in linux_amd64 linux_arm64 darwin_arm64; do cp "bin/$t/meiscope-mcp" "release/meiscope-mcp_$t"; done
           for t in windows_amd64 windows_arm64; do cp "bin/$t/meiscope-mcp.exe" "release/meiscope-mcp_$t.exe"; done
+          # The legal files ship as release assets (and are already embedded in each .mcpb).
+          cp LICENSE NOTICE THIRD-PARTY-NOTICES.md release/
       - name: SBOM (CycloneDX)
         uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:

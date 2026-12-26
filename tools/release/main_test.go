@@ -30,6 +30,23 @@ func fakeBins(t *testing.T) string {
 	return dir
 }
 
+// fakeNotices writes the three legal files the release tool embeds in every
+// bundle, into a directory that becomes the tool's working directory.
+func fakeNotices(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, content := range map[string]string{
+		"LICENSE":                "license text",
+		"NOTICE":                 "notice text",
+		"THIRD-PARTY-NOTICES.md": "third-party notice text",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
 type serverDoc struct {
 	Schema      string `json:"$schema"`
 	Name        string `json:"name"`
@@ -93,6 +110,7 @@ func checkRegistryConstraints(t *testing.T, d serverDoc) {
 func TestBundlesAndServerJSON(t *testing.T) {
 	bin := fakeBins(t)
 	out := t.TempDir()
+	t.Chdir(fakeNotices(t))
 	if err := run([]string{"-version", "0.1.0", "-bin", bin, "-out", out}, io.Discard); err != nil {
 		t.Fatal(err)
 	}
@@ -111,10 +129,11 @@ func TestBundlesAndServerJSON(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(zr.File) != 2 || zr.File[0].Name != "manifest.json" || zr.File[1].Name != "server/"+tg.exe() {
+		if len(zr.File) != 5 || zr.File[0].Name != "manifest.json" || zr.File[1].Name != "LICENSE" ||
+			zr.File[2].Name != "NOTICE" || zr.File[3].Name != "THIRD-PARTY-NOTICES.md" || zr.File[4].Name != "server/"+tg.exe() {
 			t.Fatalf("%s entries %v", tg.bundleName(), zr.File)
 		}
-		if zr.File[1].Mode().Perm()&0o111 == 0 {
+		if zr.File[4].Mode().Perm()&0o111 == 0 {
 			t.Errorf("%s: binary is not executable in the bundle", tg.bundleName())
 		}
 		rc, err := zr.File[0].Open()
@@ -147,6 +166,51 @@ func TestBundlesAndServerJSON(t *testing.T) {
 		b, _ := os.ReadFile(filepath.Join(out2, name)) //nolint:gosec // test temp path
 		if !bytes.Equal(a, b) {
 			t.Errorf("%s differs between two builds", name)
+		}
+	}
+}
+
+// TestBundleContainsLegalFiles checks that every bundle embeds LICENSE, NOTICE
+// and THIRD-PARTY-NOTICES.md with their exact content, alongside the manifest
+// and the executable.
+func TestBundleContainsLegalFiles(t *testing.T) {
+	bin := fakeBins(t)
+	out := t.TempDir()
+	t.Chdir(fakeNotices(t))
+	if err := run([]string{"-version", "0.1.0", "-bin", bin, "-out", out}, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"LICENSE":                "license text",
+		"NOTICE":                 "notice text",
+		"THIRD-PARTY-NOTICES.md": "third-party notice text",
+	}
+	for _, tg := range targets {
+		b, err := os.ReadFile(filepath.Join(out, tg.bundleName())) //nolint:gosec // test temp path
+		if err != nil {
+			t.Fatal(err)
+		}
+		zr, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := make(map[string]string, len(zr.File))
+		for _, f := range zr.File {
+			rc, err := f.Open()
+			if err != nil {
+				t.Fatal(err)
+			}
+			data, err := io.ReadAll(rc)
+			_ = rc.Close()
+			if err != nil {
+				t.Fatal(err)
+			}
+			got[f.Name] = string(data)
+		}
+		for name, content := range want {
+			if got[name] != content {
+				t.Errorf("%s: %s = %q, want %q", tg.bundleName(), name, got[name], content)
+			}
 		}
 	}
 }

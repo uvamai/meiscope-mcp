@@ -31,7 +31,7 @@ git rebase --signoff origin/main   # then force-push your branch
 ## Development
 
 ```sh
-export GOTOOLCHAIN=local   # Go 1.27.3, pinned in go.mod
+export GOTOOLCHAIN=local   # Go 1.27.5, pinned in go.mod
 task build                 # linux and windows (amd64, arm64), darwin/arm64
 task test                  # unit, protocol and probe tests + 90 % coverage gate
 task lint                  # go vet, golangci-lint v2.15.0, gofumpt v0.12.0
