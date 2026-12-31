@@ -159,7 +159,7 @@ func TestInspectCertificate(t *testing.T) {
 	if res.IsError {
 		t.Fatal(errText(res))
 	}
-	if res.Meta[untrusted.MetaKey] != true || res.Meta["meiscope.cloud/content_origin"] != "inline" {
+	if res.Meta[untrusted.MetaKey] != true || res.Meta["meiscope.cloud/untrusted_content"] != true || res.Meta["meiscope.cloud/content_origin"] != "inline" {
 		t.Fatalf("meta %v", res.Meta)
 	}
 	if out["certificate_count"].(float64) != 2 || out["untrusted_content_notice"] != untrusted.Notice {
