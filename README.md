@@ -269,8 +269,8 @@ Untrusted content: strings from certificates, files and servers are cleaned
 of control and bidirectional-override characters and capped at 256
 characters; SANs at 100 per certificate, certificates at 20 per input,
 results at 1 MiB. Every result carries `"untrusted_content_notice"` and the
-MCP `_meta` keys `meiscope.com/untrusted_content: true` and
-`meiscope.com/content_origin` (`inline`, `file` or `remote`). Private key
+MCP `_meta` keys `meiscope.cloud/untrusted_content: true` and
+`meiscope.cloud/content_origin` (`inline`, `file` or `remote`). Private key
 blocks in an input are skipped and never echoed.
 
 ## Limitations

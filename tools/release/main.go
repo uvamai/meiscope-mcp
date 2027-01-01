@@ -134,7 +134,7 @@ func manifest(t target, version string) map[string]any {
 		"display_name":     "Meiscope certificate inspector",
 		"version":          version,
 		"description":      description,
-		"author":           map[string]any{"name": "UVAMAI", "url": "https://meiscope.com"},
+		"author":           map[string]any{"name": "UVAMAI", "url": "https://meiscope.cloud"},
 		"repository":       map[string]any{"type": "git", "url": repository},
 		"homepage":         repository,
 		"license":          "Apache-2.0",
@@ -261,7 +261,7 @@ func serverDocument(version string, hashes map[target]string) ([]byte, error) {
 		"title":       "Meiscope certificate inspector",
 		"description": registryDescription,
 		"version":     version,
-		"websiteUrl":  "https://meiscope.com",
+		"websiteUrl":  "https://meiscope.cloud",
 		"repository":  map[string]string{"url": repository, "source": "github"},
 		"packages":    pkgs,
 	}
