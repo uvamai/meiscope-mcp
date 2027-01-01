@@ -58,6 +58,6 @@ private key.
 
 ## Pull requests
 
-- Short-lived branches (`feat/...`, `fix/...`, `docs/...`), squash-merged
-  with a [Conventional Commit](https://www.conventionalcommits.org/) title.
+- Short-lived branches (`feat/...`, `fix/...`, `docs/...`), with a
+  [Conventional Commit](https://www.conventionalcommits.org/) title. We merge with a merge commit, never squash.
 - CI (`.github/workflows/ci.yml`) must be green.
