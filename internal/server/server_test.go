@@ -285,7 +285,7 @@ func TestCompareCertificates(t *testing.T) {
 }
 
 // TestRawJSONRPC drives the server over a pipe with literal JSON-RPC lines,
-// as an MCP client such as Claude Code does over stdio.
+// as an MCP client does over stdio.
 func TestRawJSONRPC(t *testing.T) {
 	f := newFixture(t)
 	srv := server.New(server.Config{Version: "test", Now: func() time.Time { return f.now }, Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
